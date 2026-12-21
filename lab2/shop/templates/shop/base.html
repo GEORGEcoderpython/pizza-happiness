@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf7ef">
+  <title>{% block title %}Пицца счастья — пицца с самовывозом{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'shop/storefront.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#content">К содержанию</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'shop:home' %}">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>Пицца счастья</span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="{% url 'shop:menu' %}">Меню</a>
+        <a href="{% url 'shop:popular' %}">Популярное</a>
+        <a href="{% url 'shop:pickups' %}">Самовывоз</a>
+      </nav>
+      <a class="header-location" href="{% url 'shop:pickups' %}"><i class="pin" aria-hidden="true"></i> Москва</a>
+    </div>
+  </header>
+  <main class="container" id="content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="{% url 'shop:home' %}"><span class="brand-mark" aria-hidden="true">✦</span> Пицца счастья</a>
+      <span>Самовывоз в Москве</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends 'shop/base.html' %}
+{% block title %}{{ point.name }} — Пицца счастья{% endblock %}
+{% block content %}
+<section class="inner-page">
+  <a class="back-link" href="{% url 'shop:pickups' %}">← Все точки</a>
+  <article class="panel point-detail">
+    <div class="pickup-icon" aria-hidden="true"><i class="pin"></i></div>
+    <div>
+      <p class="pizza-meta">Точка самовывоза</p>
+      <h1>{{ point.name }}</h1>
+      <p class="detail-copy">{{ point.address }}</p>
+      <p class="detail-copy">{{ point.opening_hours }}</p>
+      {% include 'shop/includes/pickup_status.html' %}
+      <div class="point-detail-action"><a class="button button-primary" href="{% url 'shop:menu' %}">Смотреть меню <span aria-hidden="true">→</span></a></div>
+    </div>
+  </article>
+</section>
+{% endblock %}

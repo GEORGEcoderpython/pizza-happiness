@@ -1,0 +1,7 @@
+{% if point.is_open_now is True %}
+  <span class="point-status is-open"><span aria-hidden="true"></span> Открыто</span>
+{% elif point.is_open_now is False %}
+  <span class="point-status is-closed"><span aria-hidden="true"></span> Закрыто</span>
+{% else %}
+  <span class="point-status">См. график</span>
+{% endif %}

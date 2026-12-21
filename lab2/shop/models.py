@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Sum
@@ -103,6 +105,10 @@ class Pizza(CatalogRecord):
 
     def __str__(self):
         return f"{self.name}, {self.diameter_cm} см"
+
+    @property
+    def price_rubles(self):
+        return Decimal(self.price_kopecks) / 100
 
 
 class OrderQuerySet(models.QuerySet):

@@ -1,0 +1,19 @@
+{% extends 'shop/base.html' %}
+{% block title %}{{ pizza.name }} — Пицца счастья{% endblock %}
+{% block content %}
+<section class="inner-page">
+  <a class="back-link" href="{% url 'shop:menu' %}">← В меню</a>
+  <article class="detail">
+    <div class="detail-image">
+      <img src="{% url 'shop:pizza_image' pizza.pk %}" alt="{{ pizza.image_alt }}" width="480" height="480">
+    </div>
+    <div class="detail-body">
+      <p class="pizza-meta">{{ pizza.category.name }} · {{ pizza.diameter_cm }} см</p>
+      <h1>{{ pizza.name }}</h1>
+      <p class="detail-copy">{{ pizza.ingredients }}</p>
+      <strong class="detail-price">{{ pizza.price_rubles|floatformat:"-2g" }} ₽</strong>
+      <a class="button button-primary" href="{% url 'shop:pickups' %}">Выбрать точку самовывоза <span aria-hidden="true">→</span></a>
+    </div>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'shop/base.html' %}
+{% block title %}Точки самовывоза — Пицца счастья{% endblock %}
+{% block content %}
+<section class="inner-page">
+  <a class="back-link" href="{% url 'shop:home' %}">← На главную</a>
+  <div class="page-title">
+    <h1>Где забрать пиццу</h1>
+    <p class="section-description">Адреса и часы работы точек самовывоза в Москве.</p>
+  </div>
+  <div class="panel all-pickups">{% include 'shop/includes/pickup_rows.html' %}</div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+<ol class="pickup-list">
+  {% for point in points %}
+  <li class="pickup-row">
+    <span class="pickup-icon" aria-hidden="true"><i class="pin"></i></span>
+    <div class="pickup-info">
+      <a class="object-link" href="{% url 'shop:pickup' point.pk %}">{{ point.name }}</a>
+      <p>{{ point.address }}</p>
+      <p class="point-hours">{{ point.opening_hours }}</p>
+    </div>
+    {% include 'shop/includes/pickup_status.html' %}
+  </li>
+  {% empty %}
+  <li class="no-data">Доступных точек самовывоза пока нет.</li>
+  {% endfor %}
+</ol>

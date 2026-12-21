@@ -1,0 +1,12 @@
+{% extends 'shop/base.html' %}
+{% block title %}Популярные пиццы — Пицца счастья{% endblock %}
+{% block content %}
+<section class="inner-page">
+  <a class="back-link" href="{% url 'shop:home' %}">← На главную</a>
+  <div class="page-title">
+    <h1>Популярные пиццы</h1>
+    <p class="section-description">Рейтинг по количеству пицц в выданных заказах.</p>
+  </div>
+  {% include 'shop/includes/pizza_grid.html' with ranked=True %}
+</section>
+{% endblock %}

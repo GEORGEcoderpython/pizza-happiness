@@ -1,0 +1,10 @@
+<form class="search-bar" role="search" aria-label="Поиск по меню" method="get" action="{% url 'shop:menu' %}">
+  <label class="sr-only" for="menu-search">Название, ингредиент или категория пиццы</label>
+  <div class="search-input-wrap">
+    <span class="magnifier" aria-hidden="true"></span>
+    <input id="menu-search" type="search" name="q" maxlength="120" value="{{ query|default:'' }}" placeholder="Название или ингредиент">
+  </div>
+  {% if category_id %}<input type="hidden" name="category" value="{{ category_id }}">{% endif %}
+  {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+  <button class="button button-search" type="submit">Найти пиццу</button>
+</form>
