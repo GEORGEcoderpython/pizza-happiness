@@ -1,15 +1,17 @@
-<ol class="pickup-list">
+<ol class="pickup-list row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 list-unstyled">
   {% for point in points %}
-  <li class="pickup-row">
-    <span class="pickup-icon" aria-hidden="true"><i class="pin"></i></span>
+  <li class="col">
+  <article class="card info-item pickup-row h-100">
+    <span class="pickup-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>
     <div class="pickup-info">
       <a class="object-link" href="{% url 'shop:pickup' point.pk %}">{{ point.name }}</a>
       <p>{{ point.address }}</p>
-      <p class="point-hours">{{ point.opening_hours }}</p>
+      <p class="point-hours"><i class="bi bi-clock" aria-hidden="true"></i> {{ point.opening_hours }}</p>
+      {% include 'shop/includes/pickup_status.html' %}
     </div>
-    {% include 'shop/includes/pickup_status.html' %}
+  </article>
   </li>
   {% empty %}
-  <li class="no-data">Доступных точек самовывоза пока нет.</li>
+  <li class="col no-data">Доступных точек самовывоза пока нет.</li>
   {% endfor %}
 </ol>

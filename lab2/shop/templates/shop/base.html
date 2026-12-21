@@ -4,35 +4,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf7ef">
+  <meta name="theme-color" content="#f8f2e7">
   <title>{% block title %}Пицца счастья — пицца с самовывозом{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'shop/vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'shop/vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'shop/fonts/fonts.css' %}">
   <link rel="stylesheet" href="{% static 'shop/storefront.css' %}">
   {% block head %}{% endblock %}
 </head>
 <body>
   <a class="skip-link" href="#content">К содержанию</a>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="{% url 'shop:home' %}">
-        <span class="brand-mark" aria-hidden="true">✦</span>
-        <span>Пицца счастья</span>
+  {# Header and footer structure adapted from Yummy by BootstrapMade. #}
+  <header id="header" class="site-header sticky-top">
+    <nav class="navbar navbar-expand-lg container" aria-label="Основная навигация">
+      <a class="navbar-brand brand" href="{% url 'shop:home' %}">
+        <span class="brand-mark"><i class="bi bi-stars" aria-hidden="true"></i></span>
+        Пицца счастья
       </a>
-      <nav class="site-nav" aria-label="Основная навигация">
-        <a href="{% url 'shop:menu' %}">Меню</a>
-        <a href="{% url 'shop:popular' %}">Популярное</a>
-        <a href="{% url 'shop:pickups' %}">Самовывоз</a>
-      </nav>
-      <a class="header-location" href="{% url 'shop:pickups' %}"><i class="pin" aria-hidden="true"></i> Москва</a>
-    </div>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav"
+              aria-controls="site-nav" aria-expanded="false" aria-label="Переключить навигацию">
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="site-nav">
+        <ul class="navbar-nav mx-lg-auto mb-2 mb-lg-0">
+          {% with current=request.resolver_match.url_name %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'shop:home' %}"{% if current == 'home' %} aria-current="page"{% endif %}>Главная</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'shop:menu' %}"{% if current == 'menu' %} aria-current="page"{% endif %}>Меню</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'shop:popular' %}"{% if current == 'popular' %} aria-current="page"{% endif %}>Популярное</a></li>
+          {% endwith %}
+        </ul>
+        <a class="btn button-outline header-location" href="{% url 'shop:pickups' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i> Самовывоз</a>
+      </div>
+    </nav>
   </header>
-  <main class="container" id="content">
+  <main class="{% block main_class %}container{% endblock %}" id="content" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <a class="brand" href="{% url 'shop:home' %}"><span class="brand-mark" aria-hidden="true">✦</span> Пицца счастья</a>
-      <span>Самовывоз в Москве</span>
+  <footer id="footer" class="site-footer">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <a class="brand" href="{% url 'shop:home' %}"><span class="brand-mark"><i class="bi bi-stars" aria-hidden="true"></i></span> Пицца счастья</a>
+        <p class="footer-location">Самовывоз в Москве</p>
+      </div>
+      <div class="credits">Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a></div>
     </div>
   </footer>
+  <script src="{% static 'shop/vendor/bootstrap/bootstrap.bundle.min.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

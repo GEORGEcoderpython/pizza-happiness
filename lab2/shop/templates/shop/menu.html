@@ -11,7 +11,7 @@
   <form class="filters" method="get" action="{% url 'shop:menu' %}">
     {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
     <label>Категория
-      <select name="category">
+      <select class="form-select" name="category">
         <option value="">Все категории</option>
         {% for category in categories %}
         <option value="{{ category.pk }}"{% if category_id == category.pk|stringformat:"s" %} selected{% endif %}>{{ category.name }}</option>
@@ -19,7 +19,7 @@
       </select>
     </label>
     <label>Сортировка
-      <select name="sort">
+      <select class="form-select" name="sort">
         <option value="">По названию</option>
         <option value="new"{% if sort == 'new' %} selected{% endif %}>Сначала новинки</option>
         <option value="price"{% if sort == 'price' %} selected{% endif %}>По возрастанию цены</option>

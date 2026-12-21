@@ -1,59 +1,94 @@
 {% extends 'shop/base.html' %}
 {% load static %}
-{% block head %}<link rel="preload" as="image" href="{% static 'shop/img/hero.png' %}">{% endblock %}
+{% block main_class %}storefront-home{% endblock %}
 {% block content %}
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero-content">
-    <p class="eyebrow"><span aria-hidden="true"></span> Пиццерия с самовывозом</p>
-    <h1 id="hero-title">Пицца, за которой<br><em>стоит зайти.</em></h1>
-    <p class="hero-summary">Из печи — прямо к вам в руки. Выберите любимую пиццу и заберите её в удобной точке Москвы.</p>
-    <div class="hero-actions">
-      <a class="button button-primary" href="{% url 'shop:menu' %}">Смотреть меню <span aria-hidden="true">→</span></a>
-      <a class="button button-ghost" href="#pickup">Где забрать</a>
-    </div>
-  </div>
-</section>
-
-<section class="home-section" id="popular" aria-labelledby="popular-title">
-  <div class="section-bar">
-    <div>
-      <h2 id="popular-title">Популярные пиццы</h2>
-      <p class="section-description">Лидеры по количеству пицц в выданных заказах.</p>
-    </div>
-    <a class="text-link" href="{% url 'shop:popular' %}">Весь рейтинг <span aria-hidden="true">↗</span></a>
-  </div>
-  {% include 'shop/includes/search_form.html' %}
-  {% include 'shop/includes/pizza_grid.html' with pizzas=popular ranked=True %}
-</section>
-
-<div class="more-grid">
-  <section class="panel" aria-labelledby="new-title">
-    <div class="section-bar">
-      <h2 id="new-title">Новинки</h2>
-      <a class="text-link" href="{% url 'shop:menu' %}?sort=new">Все новинки <span aria-hidden="true">↗</span></a>
-    </div>
-    <ol class="new-list">
-      {% for pizza in new_pizzas %}
-      <li class="new-row">
-        <img src="{% url 'shop:pizza_image' pizza.pk %}" alt="" width="58" height="58" loading="lazy">
-        <div>
-          <a class="object-link" href="{% url 'shop:pizza' pizza.pk %}">{{ pizza.name }}</a>
-          <p>{{ pizza.category.name }} · {{ pizza.diameter_cm }} см</p>
+{# The split hero, menu tabs and contact cards follow the Yummy section structure. #}
+<section id="hero" class="hero section" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="row gy-4 gx-lg-5 justify-content-center justify-content-lg-between align-items-center">
+      <div class="col-lg-5 order-1 order-lg-1 hero-content">
+        <p class="eyebrow"><i class="bi bi-geo-alt" aria-hidden="true"></i> Москва · Самовывоз</p>
+        <h1 id="hero-title">Пицца, за которой <em>стоит зайти.</em></h1>
+        <p class="hero-summary">Выберите пиццу из печи и заберите её в удобной точке Москвы.</p>
+        <div class="d-flex flex-wrap align-items-center gap-3 hero-actions">
+          <a class="btn button-primary" href="#menu">Смотреть меню <i class="bi bi-arrow-down" aria-hidden="true"></i></a>
+          <button type="button" class="hero-pickup" data-bs-toggle="modal" data-bs-target="#pickup-video">
+            <i class="bi bi-play-fill" aria-hidden="true"></i> Как забрать
+          </button>
         </div>
-        <strong>{{ pizza.price_rubles|floatformat:"-2g" }} ₽</strong>
-      </li>
-      {% empty %}
-      <li class="no-data">Новые пиццы появятся в меню после публикации.</li>
-      {% endfor %}
-    </ol>
-  </section>
+      </div>
+      <div class="col-lg-6 order-2 order-lg-2 hero-image">
+        <img class="img-fluid" src="{% static 'shop/img/yummy-hero.png' %}"
+             alt="Пицца с нежной бурратой, томатным соусом и свежим базиликом"
+             width="1024" height="1024" fetchpriority="high">
+      </div>
+    </div>
+  </div>
+</section>
 
-  <section class="panel" id="pickup" aria-labelledby="pickup-title">
-    <div class="section-bar">
+<section id="menu" class="menu section" aria-labelledby="menu-title">
+  <div class="container">
+    <div class="section-bar section-title">
+      <h2 id="menu-title">Меню пиццерии</h2>
+      <a class="text-link" href="{% url 'shop:menu' %}">Всё меню <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+    </div>
+    {% include 'shop/includes/search_form.html' %}
+    <ul class="nav nav-tabs menu-tabs" role="tablist" aria-label="Подборки пицц">
+      <li class="nav-item" role="presentation">
+        <button id="popular-tab" class="nav-link active" type="button" role="tab" data-bs-toggle="tab"
+                data-bs-target="#popular" aria-controls="popular" aria-selected="true"><i class="bi bi-fire" aria-hidden="true"></i> Популярные пиццы</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button id="new-tab" class="nav-link" type="button" role="tab" data-bs-toggle="tab"
+                data-bs-target="#new-pizzas" aria-controls="new-pizzas" aria-selected="false"><i class="bi bi-stars" aria-hidden="true"></i> Новинки</button>
+      </li>
+    </ul>
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="popular" role="tabpanel" aria-labelledby="popular-tab" tabindex="0">
+        <div class="collection-bar">
+          <p>Лидеры по количеству пицц в выданных заказах.</p>
+          <a class="text-link" href="{% url 'shop:popular' %}">Весь рейтинг <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        </div>
+        {% include 'shop/includes/pizza_grid.html' with pizzas=popular ranked=True %}
+      </div>
+      <div class="tab-pane fade" id="new-pizzas" role="tabpanel" aria-labelledby="new-tab" tabindex="0">
+        <div class="collection-bar">
+          <p>Последние пиццы, добавленные в меню.</p>
+          <a class="text-link" href="{% url 'shop:menu' %}?sort=new">Все новинки <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        </div>
+        {% include 'shop/includes/pizza_grid.html' with pizzas=new_pizzas %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pickup" class="contact section" aria-labelledby="pickup-title">
+  <div class="container">
+    <div class="section-bar section-title">
       <h2 id="pickup-title">Точки самовывоза</h2>
-      <a class="text-link" href="{% url 'shop:pickups' %}">Все адреса <span aria-hidden="true">↗</span></a>
+      <a class="text-link" href="{% url 'shop:pickups' %}">Все адреса <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
     </div>
     {% include 'shop/includes/pickup_rows.html' %}
-  </section>
+  </div>
+</section>
+
+<div class="modal fade" id="pickup-video" tabindex="-1" aria-labelledby="pickup-video-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="pickup-video-title">Как забрать пиццу</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+      </div>
+      <div class="modal-body">
+        <video class="pickup-video" width="768" height="432" controls playsinline preload="none"
+               aria-label="Три шага самовывоза">
+          <source src="{% static 'shop/video/pickup.webm' %}" type="video/webm">
+        </video>
+        <p class="clip-copy">Выберите пиццу в меню, проверьте график точки и заберите пиццу у стойки выдачи.</p>
+        <a class="text-link" href="{% url 'shop:pickups' %}">Посмотреть адреса <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'shop/pickup-video.js' %}" defer></script>{% endblock %}

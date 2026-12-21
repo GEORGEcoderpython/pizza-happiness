@@ -1,20 +1,22 @@
 {% if pizzas %}
-<ol class="pizza-grid">
+<ol class="pizza-grid row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4 list-unstyled">
   {% for pizza in pizzas %}
-  <li class="pizza-card">
+  <li class="col">
+  <article class="card pizza-card h-100">
     <a class="pizza-image" href="{% url 'shop:pizza' pizza.pk %}" aria-label="Карточка пиццы «{{ pizza.name }}»">
       <img src="{% url 'shop:pizza_image' pizza.pk %}" alt="{{ pizza.image_alt }}" width="300" height="300" loading="lazy">
       {% if ranked %}<span class="rank-pill" aria-label="Место в рейтинге {{ forloop.counter }}">№ {{ forloop.counter }}</span>{% endif %}
     </a>
-    <div class="pizza-content">
+    <div class="card-body pizza-content">
       <div class="pizza-meta">{{ pizza.category.name }} <span aria-hidden="true">·</span> {{ pizza.diameter_cm }} см</div>
       <h3><a href="{% url 'shop:pizza' pizza.pk %}">{{ pizza.name }}</a></h3>
       <p class="pizza-ingredients">{{ pizza.ingredients }}</p>
       <div class="pizza-bottom">
         <strong>{{ pizza.price_rubles|floatformat:"-2g" }} ₽</strong>
-        <a href="{% url 'shop:pizza' pizza.pk %}" class="card-arrow" aria-label="Подробнее о пицце «{{ pizza.name }}»">↗</a>
+        <a href="{% url 'shop:pizza' pizza.pk %}" class="card-arrow" aria-label="Подробнее о пицце «{{ pizza.name }}»"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
       </div>
     </div>
+  </article>
   </li>
   {% endfor %}
 </ol>
