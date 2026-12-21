@@ -1,0 +1,23 @@
+{% extends 'shop/base.html' %}
+{% block title %}Вход для сотрудников — Пицца счастья{% endblock %}
+{% block content %}
+<section class="inner-page">
+  <a class="back-link" href="{% url 'shop:menu' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> В меню</a>
+  <div class="page-title"><h1>Вход для сотрудников</h1></div>
+  <form method="post" class="record-panel catalog-form catalog-narrow">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+    <div class="mb-3">
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {{ field.errors }}
+    </div>
+    {% endfor %}
+    <button class="btn button-primary" type="submit">Войти</button>
+  </form>
+</section>
+{% endblock %}

@@ -4,7 +4,7 @@
   <li class="col">
   <article class="card pizza-card h-100">
     <a class="pizza-image" href="{% url 'shop:pizza' pizza.pk %}" aria-label="Карточка пиццы «{{ pizza.name }}»">
-      <img src="{% url 'shop:pizza_image' pizza.pk %}" alt="{{ pizza.image_alt }}" width="300" height="300" loading="lazy">
+      <img src="{% url 'shop:pizza_image' pizza.pk %}?v={{ pizza.updated_at|date:'Uu' }}" alt="{{ pizza.image_alt }}" width="300" height="300" loading="lazy">
       {% if ranked %}<span class="rank-pill" aria-label="Место в рейтинге {{ forloop.counter }}">№ {{ forloop.counter }}</span>{% endif %}
     </a>
     <div class="card-body pizza-content">

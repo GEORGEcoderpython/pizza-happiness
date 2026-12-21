@@ -2,18 +2,76 @@
 {% block title %}{{ pizza.name }} — Пицца счастья{% endblock %}
 {% block content %}
 <section class="inner-page">
-  <a class="back-link" href="{% url 'shop:menu' %}">← В меню</a>
-  <article class="detail">
+  {% if managing %}
+  <a class="back-link" href="{% url 'shop:catalog_list' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> К управлению меню</a>
+  {% else %}
+  <a class="back-link" href="{% url 'shop:menu' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> В меню</a>
+  {% endif %}
+  <article class="detail pizza-detail">
     <div class="detail-image">
-      <img src="{% url 'shop:pizza_image' pizza.pk %}" alt="{{ pizza.image_alt }}" width="480" height="480">
+      {% if managing %}
+        <img src="{% url 'shop:catalog_image' pizza.pk %}" alt="{{ pizza.image_alt }}" width="480" height="480">
+      {% else %}
+        <img src="{% url 'shop:pizza_image' pizza.pk %}?v={{ pizza.updated_at|date:'Uu' }}" alt="{{ pizza.image_alt }}" width="480" height="480">
+      {% endif %}
     </div>
     <div class="detail-body">
-      <p class="pizza-meta">{{ pizza.category.name }} · {{ pizza.diameter_cm }} см</p>
+      <a class="category-label" href="{% url 'shop:menu' %}?category={{ pizza.category_id }}">{{ pizza.category.name }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
       <h1>{{ pizza.name }}</h1>
-      <p class="detail-copy">{{ pizza.ingredients }}</p>
+      <p class="detail-copy"><span class="detail-ingredient-label">Состав</span>{{ pizza.ingredients }}</p>
+      <div class="pizza-detail-tags">
+        <span class="spec-chip"><i class="bi bi-rulers" aria-hidden="true"></i> {{ pizza.diameter_cm }} см</span>
+        {% include "shop/includes/pizza_availability.html" %}
+      </div>
       <strong class="detail-price">{{ pizza.price_rubles|floatformat:"-2g" }} ₽</strong>
-      <a class="button button-primary" href="{% url 'shop:pickups' %}">Выбрать точку самовывоза <span aria-hidden="true">→</span></a>
+      <div class="d-flex flex-wrap gap-2">
+        {% if pizza.is_active %}
+        <a class="btn button-primary" href="{% url 'shop:pickups' %}">Выбрать точку самовывоза <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        {% endif %}
+        {% if managing and perms.shop.change_pizza %}
+        <a class="btn button-outline" href="{% url 'shop:catalog_edit' pizza.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Редактировать</a>
+        {% endif %}
+        {% if managing and perms.shop.delete_pizza and not pizza.has_orders %}
+        <a class="btn button-outline danger-link" href="{% url 'shop:catalog_delete' pizza.pk %}"><i class="bi bi-trash3" aria-hidden="true"></i> Удалить</a>
+        {% endif %}
+      </div>
+      {% if managing and pizza.has_orders %}
+      <p class="catalog-hint mt-3"><i class="bi bi-link-45deg" aria-hidden="true"></i> Карточка используется в заказах. Её можно скрыть в меню.</p>
+      {% endif %}
     </div>
   </article>
+  <div class="row g-3 mt-4">
+    <section class="col-md-6" aria-labelledby="pizza-record-title">
+      <div class="record-panel h-100">
+        <h2 id="pizza-record-title">Данные карточки</h2>
+        <dl class="record-list">
+          <div><dt>Номер карточки</dt><dd>№ {{ pizza.pk }}</dd></div>
+          <div><dt>Описание изображения</dt><dd>{{ pizza.image_alt }}</dd></div>
+          <div><dt>Добавлена</dt><dd>{{ pizza.created_at|date:"j E Y, H:i" }}</dd></div>
+          <div><dt>Обновлена</dt><dd>{{ pizza.updated_at|date:"j E Y, H:i" }}</dd></div>
+          {% if managing %}
+          <div><dt>Автор карточки</dt><dd>{{ pizza.created_by.name }}</dd></div>
+          <div><dt>Кто изменил</dt><dd>{{ pizza.updated_by.name }}</dd></div>
+          {% endif %}
+        </dl>
+      </div>
+    </section>
+    <section class="col-md-6" aria-labelledby="category-record-title">
+      <div class="record-panel h-100">
+        <h2 id="category-record-title">Категория</h2>
+        <dl class="record-list">
+          <div><dt>Название</dt><dd>{{ pizza.category.name }}</dd></div>
+          <div><dt>Номер категории</dt><dd>№ {{ pizza.category_id }}</dd></div>
+          {% if managing %}
+          <div><dt>Создана</dt><dd>{{ pizza.category.created_at|date:"j E Y, H:i" }}</dd></div>
+          <div><dt>Обновлена</dt><dd>{{ pizza.category.updated_at|date:"j E Y, H:i" }}</dd></div>
+          <div><dt>Автор категории</dt><dd>{{ pizza.category.created_by.name }}</dd></div>
+          <div><dt>Кто изменил</dt><dd>{{ pizza.category.updated_by.name }}</dd></div>
+          {% endif %}
+        </dl>
+        <a class="text-link mt-2" href="{% url 'shop:menu' %}?category={{ pizza.category_id }}">Пиццы этой категории <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+    </section>
+  </div>
 </section>
 {% endblock %}

@@ -16,6 +16,7 @@ from import_export.formats.base_formats import XLSX
 from import_export.forms import ExportForm
 from simple_history.admin import SimpleHistoryAdmin
 
+from .accounts import admin_profile
 from .forms import OrderForm, OrderItemForm, PizzaForm
 from .models import Category, Order, OrderItem, PickupPoint, Pizza, Profile
 from .resources import OrderResource, PizzaResource
@@ -33,7 +34,7 @@ ITEM_AUDIT_FIELDS = (
 
 
 def audit_actor(request):
-    actor = Profile.objects.filter(phone=request.user.get_username(), role=Profile.Role.ADMIN).first()
+    actor = admin_profile(request.user)
     if actor is None:
         raise PermissionDenied("Для записи требуется профиль администратора с телефоном, совпадающим с логином.")
     return actor

@@ -1,0 +1,5 @@
+{% if pizza.is_active %}
+<span class="spec-chip availability-active"><i class="bi bi-check-circle" aria-hidden="true"></i> Есть в меню</span>
+{% else %}
+<span class="spec-chip availability-hidden"><i class="bi bi-eye-slash" aria-hidden="true"></i> Скрыта из меню</span>
+{% endif %}

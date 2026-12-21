@@ -38,6 +38,13 @@
     </nav>
   </header>
   <main class="{% block main_class %}container{% endblock %}" id="content" tabindex="-1">
+    {% if messages %}
+    <div class="container storefront-messages" aria-live="polite">
+      {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}" role="status">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
   <footer id="footer" class="site-footer">
@@ -46,7 +53,10 @@
         <a class="brand" href="{% url 'shop:home' %}"><span class="brand-mark"><i class="bi bi-stars" aria-hidden="true"></i></span> Пицца счастья</a>
         <p class="footer-location">Самовывоз в Москве</p>
       </div>
-      <div class="credits">Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a></div>
+      <div class="footer-links">
+        <a class="footer-management" href="{% url 'shop:catalog_list' %}">Управление меню</a>
+        <div class="credits">Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a></div>
+      </div>
     </div>
   </footer>
   <script src="{% static 'shop/vendor/bootstrap/bootstrap.bundle.min.js' %}" defer></script>

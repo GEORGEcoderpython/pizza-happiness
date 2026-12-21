@@ -1,0 +1,51 @@
+{% extends 'shop/base.html' %}
+{% block title %}{% if pizza %}Редактировать пиццу{% else %}Добавить пиццу{% endif %} — Пицца счастья{% endblock %}
+{% block content %}
+<section class="inner-page">
+  <a class="back-link" href="{% if pizza %}{% url 'shop:catalog_detail' pizza.pk %}{% else %}{% url 'shop:catalog_list' %}{% endif %}">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> {% if pizza %}К карточке{% else %}К управлению меню{% endif %}
+  </a>
+  <div class="page-title"><h1>{% if pizza %}Редактировать пиццу № {{ pizza.pk }}{% else %}Добавить пиццу{% endif %}</h1></div>
+  <div class="row g-4 align-items-start">
+    <div class="{% if pizza %}col-lg-8{% else %}col-lg-9{% endif %}">
+      <form class="record-panel catalog-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="row g-3">
+          {% for field in form %}
+          <div class="{% if field.name == 'ingredients' or field.name == 'is_active' %}col-12{% else %}col-sm-6{% endif %}">
+            {% if field.name == 'is_active' %}
+              <div class="form-check">
+                {{ field }}
+                <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              </div>
+            {% else %}
+              <label class="form-label" for="{{ field.id_for_label }}">
+                {{ field.label }}{% if not field.field.required %} <span class="catalog-hint">(необязательно)</span>{% endif %}
+              </label>
+              {{ field }}
+            {% endif %}
+            {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+            {{ field.errors }}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <button type="submit" class="btn button-primary">{% if pizza %}Сохранить изменения{% else %}Добавить пиццу{% endif %}</button>
+          <a class="btn button-outline" href="{% if pizza %}{% url 'shop:catalog_detail' pizza.pk %}{% else %}{% url 'shop:catalog_list' %}{% endif %}">Отмена</a>
+        </div>
+      </form>
+    </div>
+    {% if pizza %}
+    <aside class="col-lg-4">
+      <figure class="record-panel catalog-photo">
+        <img src="{% url 'shop:catalog_image' pizza.pk %}" alt="{{ pizza.image_alt }}" width="320" height="320">
+        <figcaption class="catalog-hint mt-2">Текущее изображение</figcaption>
+      </figure>
+    </aside>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
