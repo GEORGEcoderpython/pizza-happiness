@@ -3,4 +3,5 @@ Pillow>=11.3,<13
 tzdata
 django-simple-history==3.13.0
 django-import-export[xlsx]==4.4.8
+Faker==40.83.0
 

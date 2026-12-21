@@ -31,6 +31,7 @@
           <li class="nav-item"><a class="nav-link" href="{% url 'shop:home' %}"{% if current == 'home' %} aria-current="page"{% endif %}>Главная</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'shop:menu' %}"{% if current == 'menu' %} aria-current="page"{% endif %}>Меню</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'shop:popular' %}"{% if current == 'popular' %} aria-current="page"{% endif %}>Популярное</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'shop:analytics' %}"{% if current == 'analytics' %} aria-current="page"{% endif %}>Аналитика</a></li>
           {% endwith %}
         </ul>
         <a class="btn button-outline header-location" href="{% url 'shop:pickups' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i> Самовывоз</a>

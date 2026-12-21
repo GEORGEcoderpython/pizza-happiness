@@ -1,7 +1,7 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path, reverse_lazy
 
-from . import catalog_views, views
+from . import analytics, catalog_views, views
 from .forms import CatalogLoginForm
 
 
@@ -11,6 +11,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("menu/", views.menu, name="menu"),
     path("popular/", views.popular, name="popular"),
+    path("analytics/", analytics.dashboard, name="analytics"),
     path("menu/<int:pk>/", views.pizza_detail, name="pizza"),
     path("menu/<int:pk>/image/", views.pizza_image, name="pizza_image"),
     path("pickup/", views.pickup_list, name="pickups"),

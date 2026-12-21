@@ -1,0 +1,128 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+{% block title %}Аналитика самовывоза — Пицца счастья{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'shop/analytics.css' %}">{% endblock %}
+
+{% block content %}
+<section class="inner-page analytics-page" aria-labelledby="analytics-title">
+  <a class="back-link" href="{% url 'shop:home' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> На главную</a>
+  <header class="analytics-heading">
+    <div>
+      <h1 id="analytics-title">Аналитика самовывоза</h1>
+      <p class="section-description">{{ first|date:"j E Y" }} — {{ today|date:"j E Y" }} · МСК</p>
+    </div>
+    <span class="analytics-badge"><i class="bi bi-database" aria-hidden="true"></i> Учебные данные</span>
+  </header>
+
+  <form class="analytics-filters" method="get" action="{% url 'shop:analytics' %}">
+    <div>
+      <label class="form-label" for="analytics-days">Период</label>
+      <select class="form-select" id="analytics-days" name="days">
+        {% for value, label in periods %}
+        <option value="{{ value }}"{% if period == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="analytics-pickup">Точка самовывоза</label>
+      <select class="form-select" id="analytics-pickup" name="pickup">
+        <option value="">Все точки</option>
+        {% for point in points %}
+        <option value="{{ point.id }}"{% if selected_point.id == point.id %} selected{% endif %}>{{ point.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn button-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Применить</button>
+    {% if period != '30' or point_id %}
+    <a class="analytics-reset" href="{% url 'shop:analytics' %}">Сбросить</a>
+    {% endif %}
+  </form>
+
+  <h2 class="visually-hidden">Показатели за период</h2>
+  <div class="row g-3 row-cols-2 row-cols-lg-4 analytics-kpis">
+    {% include 'shop/analytics/metric.html' with icon='receipt' label='Оформлено' value=stats.placed|floatformat:"0g" only %}
+    {% include 'shop/analytics/metric.html' with icon='bag-check' label='Выдано' value=stats.issued|floatformat:"0g" only %}
+    {% include 'shop/analytics/metric.html' with icon='cash-stack' label='Сумма выданных' value=revenue|floatformat:"-2g" suffix='₽' only %}
+    {% if average is not None %}
+    {% include 'shop/analytics/metric.html' with icon='calculator' label='Средний чек' value=average|floatformat:"-2g" suffix='₽' only %}
+    {% else %}
+    {% include 'shop/analytics/metric.html' with icon='calculator' label='Средний чек' value='—' only %}
+    {% endif %}
+  </div>
+
+  <div class="row g-3">
+    <section class="col-xl-7" aria-labelledby="trend-title">
+      <div class="analytics-panel h-100">
+        <h2 id="trend-title"><i class="bi bi-bar-chart" aria-hidden="true"></i> Заказы по дням</h2>
+        <p class="analytics-note">По дате оформления</p>
+        {% if stats.placed %}
+        <ul class="analytics-legend list-unstyled" aria-label="Легенда">
+          <li><span class="legend-placed" aria-hidden="true"></span> Оформлено</li>
+          <li><span class="legend-issued" aria-hidden="true"></span> Из них выдано</li>
+        </ul>
+        <div class="analytics-chart"><canvas id="orders-chart" role="img" aria-label="Динамика заказов. Числа приведены в таблице под графиком."></canvas></div>
+        <details class="analytics-details">
+          <summary>Числа по дням</summary>
+          <table class="table table-sm analytics-table mb-0">
+            <thead><tr><th scope="col">Дата</th><th scope="col" class="text-end">Оформлено</th><th scope="col" class="text-end">Выдано</th></tr></thead>
+            <tbody>
+              {% for row in daily %}
+              <tr><th scope="row">{{ row.day|date:"j E" }}</th><td class="text-end">{{ row.placed }}</td><td class="text-end">{{ row.issued }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </details>
+        {% else %}
+        <div class="analytics-empty"><i class="bi bi-calendar-x" aria-hidden="true"></i><p>За выбранный период заказов нет.</p></div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="col-xl-5" aria-labelledby="ranking-title">
+      <div class="analytics-panel h-100">
+        <h2 id="ranking-title"><i class="bi bi-trophy" aria-hidden="true"></i> Топ пицц</h2>
+        <p class="analytics-note">Штуки в выданных заказах</p>
+        {% if ranking %}
+        <div class="analytics-chart analytics-ranking"><canvas id="pizza-chart" role="img" aria-label="Рейтинг пицц. Числа приведены в списке под графиком."></canvas></div>
+        <details class="analytics-details">
+          <summary>Числа по пиццам</summary>
+          <ol class="analytics-ranking-list">
+            {% for pizza in ranking %}
+            <li>{{ pizza.pizza__name }} <strong>{{ pizza.quantity|floatformat:"0g" }}</strong></li>
+            {% endfor %}
+          </ol>
+        </details>
+        {% else %}
+        <div class="analytics-empty"><i class="bi bi-bag" aria-hidden="true"></i><p>В этом периоде ещё нет выданных пицц.</p></div>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <section class="analytics-panel analytics-points" aria-labelledby="points-title">
+    <h2 id="points-title"><i class="bi bi-geo-alt" aria-hidden="true"></i> Итоги по точкам</h2>
+    <div class="table-responsive">
+      <table class="table analytics-table mb-0">
+        <thead><tr><th scope="col">Точка самовывоза</th><th scope="col" class="text-end">Оформлено</th><th scope="col" class="text-end">Выдано</th></tr></thead>
+        <tbody>
+          {% for row in by_point %}
+          <tr>
+            <th scope="row">{{ row.pickup_point__name|default:"Точка не указана" }}</th>
+            <td class="text-end">{{ row.placed|floatformat:"0g" }}</td>
+            <td class="text-end">{{ row.issued|floatformat:"0g" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3">По выбранным условиям заказов нет.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {{ chart_data|json_script:"analytics-data" }}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'shop/vendor/chartjs/chart.umd.min.js' %}" defer></script>
+<script src="{% static 'shop/analytics.js' %}" defer></script>
+{% endblock %}
