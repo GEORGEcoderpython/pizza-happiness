@@ -62,7 +62,8 @@ class Command(BaseCommand):
         destination = Path(settings.DATABASES["default"]["NAME"]).resolve()
         if source == destination:
             raise CommandError("Укажите другой файл исходной базы.")
-        if not destination.exists():
+        fresh_database = not destination.exists()
+        if fresh_database:
             if not source.is_file():
                 raise CommandError(f"Исходная база не найдена: {source}")
             try:
@@ -85,3 +86,5 @@ class Command(BaseCommand):
                 raise CommandError("Существующая db.sqlite3 несовместима. Сохраните её под другим именем.")
         call_command("migrate", interactive=False, verbosity=options["verbosity"])
         call_command("populate_history", "shop.Pizza", "shop.Order", verbosity=options["verbosity"])
+        if fresh_database:
+            call_command("refresh_catalog_photos", verbosity=options["verbosity"])

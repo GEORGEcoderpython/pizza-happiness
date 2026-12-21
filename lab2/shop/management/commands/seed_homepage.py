@@ -1,22 +1,22 @@
 from datetime import timedelta
-from pathlib import Path
 
 from django.core.management import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from shop.demo_assets import catalog_pizza_photo
 from shop.models import Category, Order, OrderItem, PickupPoint, Pizza, Profile
 
 
 PIZZAS = [
-    ("Пряные", "Двойная пепперони", "Двойная порция пепперони, моцарелла и томатный соус", 74900, "pepperoni"),
-    ("Фирменные", "Маргарита с бураттой", "Буратта, томаты, свежий базилик и оливковое масло", 62900, "margherita"),
-    ("Сырные", "Четыре сыра", "Моцарелла, пармезан, горгонзола и чеддер", 68900, "cheese"),
-    ("С грибами", "Грибная с трюфелем", "Шампиньоны, моцарелла, сливочный соус и трюфельное масло", 77900, "cheese"),
-    ("С птицей", "Цыплёнок и песто", "Курица, соус песто, томаты и моцарелла", 71900, "margherita"),
-    ("С печёными овощами", "Овощи из печи", "Баклажаны, цукини, томаты, болгарский перец и соус песто", 65900, "margherita"),
-    ("Острые", "Острая салями", "Салями, халапеньо, моцарелла и томатный соус", 73900, "pepperoni"),
-    ("С морепродуктами", "Креветки и сливки", "Креветки, моцарелла, чеснок и сливочный соус", 84900, "cheese"),
+    ("Пряные", "Двойная пепперони", "Двойная порция пепперони, моцарелла и томатный соус", 74900),
+    ("Фирменные", "Маргарита с бураттой", "Буратта, томаты, свежий базилик и оливковое масло", 62900),
+    ("Сырные", "Четыре сыра", "Моцарелла, пармезан, горгонзола и чеддер", 68900),
+    ("С грибами", "Грибная с трюфелем", "Шампиньоны, моцарелла, сливочный соус и трюфельное масло", 77900),
+    ("С птицей", "Цыплёнок и песто", "Курица, соус песто, томаты и моцарелла", 71900),
+    ("С печёными овощами", "Овощи из печи", "Баклажаны, цукини, томаты, болгарский перец и соус песто", 65900),
+    ("Острые", "Острая салями", "Салями, халапеньо, моцарелла и томатный соус", 73900),
+    ("С морепродуктами", "Креветки и сливки", "Креветки, моцарелла, чеснок и сливочный соус", 84900),
 ]
 
 POINTS = [
@@ -43,22 +43,14 @@ class Command(BaseCommand):
             raise CommandError("Сначала выполните manage.py setup_lab.")
         editor = {"created_by": actor, "updated_by": actor}
         now = timezone.now()
-        assets = Path(__file__).resolve().parents[2] / "static" / "shop" / "img"
-        photos = {}
-        for photo_name in ("pepperoni", "margherita", "cheese"):
-            path = assets / f"{photo_name}.png"
-            if not path.is_file():
-                raise CommandError(f"Файл изображения не найден: {path.name}")
-            photos[photo_name] = path.read_bytes()
-
         pizzas = []
-        for index, (category, name, ingredients, price, photo) in enumerate(PIZZAS):
+        for index, (category, name, ingredients, price) in enumerate(PIZZAS):
             category, _ = Category.objects.get_or_create(name=category, defaults=editor)
             pizza, _ = Pizza.objects.get_or_create(
                 name=name, diameter_cm=30,
                 defaults={
                     **editor, "category": category, "ingredients": ingredients, "price_kopecks": price,
-                    "image_png": photos[photo], "image_alt": f"Пицца «{name}», иллюстрация подачи",
+                    **catalog_pizza_photo(name),
                     "created_at": now - timedelta(hours=len(PIZZAS) - index),
                 },
             )

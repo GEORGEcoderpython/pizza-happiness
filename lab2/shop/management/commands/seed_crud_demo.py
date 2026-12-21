@@ -1,6 +1,6 @@
 from django.core.management import BaseCommand, CommandError
 
-from shop.demo_assets import demo_pizza_image
+from shop.demo_assets import catalog_pizza_photo
 from shop.models import Category, Pizza, Profile
 
 
@@ -20,8 +20,7 @@ class Command(BaseCommand):
                     "category": category,
                     "ingredients": "Томаты, моцарелла, свежий базилик и томатный соус",
                     "price_kopecks": 57900,
-                    "image_png": demo_pizza_image(),
-                    "image_alt": "Пицца с томатами, моцареллой и базиликом",
+                    **catalog_pizza_photo(name),
                     "created_by": actor,
                     "updated_by": actor,
                 },
