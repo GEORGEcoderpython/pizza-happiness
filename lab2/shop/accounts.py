@@ -1,5 +1,6 @@
 from functools import wraps
 
+from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.urls import reverse
@@ -9,7 +10,10 @@ from .models import Profile
 
 def admin_profile(user):
     if user.is_authenticated and user.is_active and user.is_staff:
-        return Profile.objects.filter(phone=user.get_username(), role=Profile.Role.ADMIN).first()
+        phone = user.get_username()
+        if settings.DEBUG and user.is_superuser and phone == "admin":
+            phone = "+70000000001"
+        return Profile.objects.filter(phone=phone, role=Profile.Role.ADMIN).first()
     return None
 
 
